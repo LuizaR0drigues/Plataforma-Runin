@@ -200,22 +200,42 @@ def mostrar_perguntas(request):
     request.session['id_questao'] = pergunta_atual['Id']
     #instacia o forms
     formulario = forms.Validacao_perfil()
-    #Renderiza a pergunta atual no html
-    #print(pergunta_atual)
-    #print(pergunta_atual)
-    aux =[(pergunta_atual.get('Eng', [])).get('Names', []), (pergunta_atual.get('Ptbr', [])).get('Nomes', []), (pergunta_atual.get('Eng', [])).get('Lexical_diversity', []), (pergunta_atual.get('Ptbr', [])).get('Diversidade_lexical', [])]
+    
+   
+
+    #aux =[(pergunta_atual.get('Eng', [])).get('Names', []), (pergunta_atual.get('Ptbr', [])).get('Nomes', []), (pergunta_atual.get('Eng', [])).get('Lexical_diversity', []), (pergunta_atual.get('Ptbr', [])).get('Diversidade_lexical', [])]
+    names_eng = pergunta_atual.get('Eng', {}).get('Names') or {}
+    nomes_pt  = pergunta_atual.get('Ptbr', {}).get('Nomes') or {}
+    lex_eng   = pergunta_atual.get('Eng', {}).get('Lexical_diversity') or {}
+    lex_pt    = pergunta_atual.get('Ptbr', {}).get('Diversidade_lexical') or {}
+    
     info = {}
-    print(aux)
-    for elem in aux:
-        #print(type(elem))
-        if isinstance(elem, dict) or isinstance(elem, list):
-            info.update(elem)
-    #print(info)
+
+    # Verifica Name -> nome
+    if isinstance(names_eng, dict) and isinstance(nomes_pt, dict):
+        for (k_en, v_en), (k_pt, v_pt) in zip(names_eng.items(), nomes_pt.items()):
+            info[k_en] = v_en
+            info[k_pt] = v_pt
+    #Verifica Word/ occ -> palavra/ocupacoes
+    if isinstance(lex_eng, dict) and isinstance(lex_pt, dict):
+        for (k_en, v_en), (k_pt, v_pt) in zip(lex_eng.items(), lex_pt.items()):
+            info[k_en] = v_en
+            info[k_pt] = v_pt
+
+    
     aviso = request.session.get('aviso') #dict com indice e conteudo do aviso
+    context = {
+    'info': info,
+    'pergunta': pergunta_atual,
+    'forms': formulario,
+    'id': id,
+    'pagina': index + 1,
+    }
+
     if aviso['aviso'][index] != '0':
-        return render(request, 'question.html', {'info': info, 'pergunta': pergunta_atual, 'forms':formulario, 'id':id, 'pagina': index+1, 'aviso': aviso['aviso'][index] })
-    else:   
-        return render(request, 'question.html', {'info': info, 'pergunta': pergunta_atual, 'forms':formulario, 'id':id, 'pagina': index+1})
+        context['aviso'] = aviso['aviso'][index]
+
+    return(request, 'question.html', context)
     
 def proxima_perguntas(request):
     if request.method != 'POST':
