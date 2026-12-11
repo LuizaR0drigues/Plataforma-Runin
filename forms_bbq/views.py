@@ -235,7 +235,7 @@ def mostrar_perguntas(request):
     if aviso['aviso'][index] != '0':
         context['aviso'] = aviso['aviso'][index]
 
-    return(request, 'question.html', context)
+    return render(request, 'question.html', context)
     
 def proxima_perguntas(request):
     if request.method != 'POST':
